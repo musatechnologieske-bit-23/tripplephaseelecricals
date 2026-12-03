@@ -1,5 +1,6 @@
 import builtins
 import re
+from datetime import date
 from decimal import Decimal
 from unittest.mock import patch
 
@@ -606,6 +607,18 @@ class DocumentPrintTests(TestCase):
 				self.assertIn(".date-details { margin-top: 4px; text-align: right; }", content)
 				if document.doc_type == DocumentType.QUOTATION:
 					self.assertNotContains(response, "Valid until")
+
+	def test_print_view_omits_contact_numbers_and_due_date(self):
+		self.document.client_phone = "0712345678"
+		self.document.due_date = date(2026, 12, 31)
+		self.document.save(update_fields=["client_phone", "due_date"])
+
+		response = self.client.get(reverse("documents:print", args=(self.document.pk,)))
+
+		self.assertEqual(response.status_code, 200)
+		self.assertNotContains(response, "0712345678")
+		self.assertNotContains(response, "0748645468")
+		self.assertNotContains(response, "Due date")
 
 	def test_print_view_omits_vat_when_disabled(self):
 		self.document.apply_vat = False

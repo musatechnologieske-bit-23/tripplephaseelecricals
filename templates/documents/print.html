@@ -96,8 +96,7 @@
         <img src="{{ logo_data_uri }}" alt="{{ company.name }} logo">
         <div>
           <div class="company-name">{{ company.name|title }}</div>
-          <div class="company-contact">{{ company.address }}{% if company.phone %}
-{{ company.phone }}{% endif %}{% if company.email %}
+          <div class="company-contact">{{ company.address }}{% if company.email %}
 {{ company.email }}{% endif %}{% if company.kra_pin %}
 {{ company.kra_pin }}{% endif %}</div>
         </div>
@@ -116,13 +115,11 @@
     <section class="metadata">
       <div>
         <p class="client-name">{{ document.client_name }}</p>
-        <div class="client-details">{% if document.client_address %}{{ document.client_address }}{% endif %}{% if document.client_phone %}
-{{ document.client_phone }}{% endif %}{% if document.client_email %}
+        <div class="client-details">{% if document.client_address %}{{ document.client_address }}{% endif %}{% if document.client_email %}
 {{ document.client_email }}{% endif %}{% if document.client_pin %} {{ document.client_pin }}{% endif %}</div>
       </div>
       <div class="date-details">
         <p><strong>Issue date</strong> &nbsp; {{ document.issue_date|date:"d M Y" }}</p>
-        {% if document.doc_type == "invoice" and document.due_date %}<p><strong>Due date</strong> &nbsp; {{ document.due_date|date:"d M Y" }}</p>{% endif %}
       </div>
     </section>
 
