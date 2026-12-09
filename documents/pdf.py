@@ -59,12 +59,6 @@ def render_document_pdf(document, company):
 	)
 	styles.add(
 		ParagraphStyle(
-			name="CompanyName", parent=styles["Normal"], fontSize=9, leading=12,
-			textColor=INK, fontName="Helvetica-Bold",
-		)
-	)
-	styles.add(
-		ParagraphStyle(
 			name="DocNumber", parent=styles["Normal"], fontSize=10, leading=13,
 			alignment=TA_RIGHT, fontName="Helvetica-Bold",
 		)
@@ -94,6 +88,11 @@ def render_document_pdf(document, company):
 		ParagraphStyle(
 			name="TableHeader", parent=styles["Normal"], fontSize=7, leading=9,
 			textColor=colors.white, fontName="Helvetica-Bold",
+		)
+	)
+	styles.add(
+		ParagraphStyle(
+			name="TableNumberHeader", parent=styles["TableHeader"], alignment=TA_RIGHT,
 		)
 	)
 	styles.add(ParagraphStyle(name="TableCell", parent=styles["Normal"], fontSize=8, leading=10))
@@ -129,7 +128,7 @@ def render_document_pdf(document, company):
 	)
 	width = A4[0] - 28 * mm
 	logo_path = Path(settings.BASE_DIR) / "static" / "img" / "tripplephase-wordmark-capital.png"
-	logo = Image(str(logo_path), width=45 * mm, height=20 * mm, kind="proportional")
+	logo = Image(str(logo_path), width=54 * mm, height=22 * mm, kind="proportional")
 
 	doc_type = document.get_doc_type_display().upper()
 	heading = [Paragraph(escape(doc_type), styles["Heading"])]
@@ -144,8 +143,6 @@ def render_document_pdf(document, company):
 		part
 		for part in (
 			company.address,
-			company.phone,
-			company.email,
 			company.kra_pin,
 		)
 		if part
@@ -153,7 +150,7 @@ def render_document_pdf(document, company):
 	header = Table(
 		[
 			[
-				[logo, _paragraph(company.name.title(), styles["CompanyName"]), _paragraph(company_contact, styles["Company"])],
+				[logo, _paragraph(company_contact, styles["Company"])],
 				heading,
 			]
 		],
@@ -205,11 +202,11 @@ def render_document_pdf(document, company):
 	)
 
 	items = [[
-		_paragraph("NO.", styles["TableHeader"]),
+		_paragraph("NO.", styles["TableNumberHeader"]),
 		_paragraph("DESCRIPTION", styles["TableHeader"]),
-		_paragraph("QTY", styles["TableHeader"]),
-		_paragraph("UNIT PRICE (KES)", styles["TableHeader"]),
-		_paragraph("AMOUNT (KES)", styles["TableHeader"]),
+		_paragraph("QTY", styles["TableNumberHeader"]),
+		_paragraph("UNIT PRICE (KES)", styles["TableNumberHeader"]),
+		_paragraph("AMOUNT (KES)", styles["TableNumberHeader"]),
 	]]
 	for index, item in enumerate(document.items.all(), start=1):
 		items.append(
@@ -223,7 +220,7 @@ def render_document_pdf(document, company):
 		)
 	item_table = Table(
 		items,
-		colWidths=[width * 0.06, width * 0.42, width * 0.10, width * 0.20, width * 0.22],
+		colWidths=[width * 0.06, width * 0.48, width * 0.08, width * 0.18, width * 0.20],
 		repeatRows=1,
 		hAlign="LEFT",
 	)

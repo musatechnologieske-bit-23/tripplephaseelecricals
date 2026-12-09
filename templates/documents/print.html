@@ -24,8 +24,7 @@
     .sheet { width: 100%; max-width: 210mm; min-height: 297mm; margin: 0 auto; padding: 13mm 14mm 16mm; background: #fff; box-shadow: 0 2px 18px #0002; }
     .company-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; border-bottom: 2px solid #171717; padding-bottom: 13px; }
     .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
-    .brand img { display: block; width: 154px; height: 68px; flex: 0 0 154px; background: #fff; object-fit: contain; }
-    .company-name { font-size: 11pt; font-weight: 700; }
+    .brand img { display: block; width: 180px; height: auto; flex: 0 0 180px; background: #fff; object-fit: contain; }
     .company-contact { margin-top: 4px; color: #555; font-size: 9pt; white-space: pre-line; }
     .document-heading { min-width: 132px; text-align: right; }
     .document-heading h1 { margin: 0 0 5px; color: #171717; font-size: 18pt; line-height: 1.1; }
@@ -37,7 +36,7 @@
     .client-details, .date-details { margin-top: 4px; color: #444; font-size: 9pt; white-space: pre-line; }
     .date-details { margin-top: 4px; text-align: right; }
     table { width: 100%; border-collapse: collapse; }
-    .items { margin-top: 6px; }
+    .items { margin-top: 6px; table-layout: fixed; }
     .items thead { display: table-header-group; }
     .items th { background: #f1f1ee; color: #444; font-size: 8pt; font-weight: 700; text-align: left; text-transform: uppercase; }
     .items th, .items td { border-bottom: 1px solid #dededb; padding: 6px 7px; }
@@ -95,9 +94,7 @@
       <div class="brand">
         <img src="{{ logo_data_uri }}" alt="{{ company.name }} logo">
         <div>
-          <div class="company-name">{{ company.name|title }}</div>
-          <div class="company-contact">{{ company.address }}{% if company.email %}
-{{ company.email }}{% endif %}{% if company.kra_pin %}
+          <div class="company-contact">{{ company.address }}{% if company.kra_pin %}
 {{ company.kra_pin }}{% endif %}</div>
         </div>
       </div>
@@ -124,6 +121,7 @@
     </section>
 
     <table class="items">
+      <colgroup><col style="width:6%"><col style="width:48%"><col style="width:8%"><col style="width:18%"><col style="width:20%"></colgroup>
       <thead><tr><th class="number">No.</th><th>Description</th><th class="number">Qty</th><th class="number">Unit price (KES)</th><th class="number">Amount (KES)</th></tr></thead>
       <tbody>
         {% for item in document.items.all %}

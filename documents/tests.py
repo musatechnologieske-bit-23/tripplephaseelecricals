@@ -618,7 +618,21 @@ class DocumentPrintTests(TestCase):
 		self.assertEqual(response.status_code, 200)
 		self.assertNotContains(response, "0712345678")
 		self.assertNotContains(response, "0748645468")
+		self.assertNotContains(response, "info@tripplephaseelectricals.com")
+		self.assertNotContains(response, 'class="company-name"')
 		self.assertNotContains(response, "Due date")
+
+	def test_item_table_uses_fixed_columns_and_right_aligned_number_headings(self):
+		response = self.client.get(reverse("documents:print", args=(self.document.pk,)))
+		content = response.content.decode()
+
+		self.assertIn(".items { margin-top: 6px; table-layout: fixed; }", content)
+		self.assertIn(
+			'<colgroup><col style="width:6%"><col style="width:48%"><col style="width:8%">'
+			'<col style="width:18%"><col style="width:20%"></colgroup>',
+			content,
+		)
+		self.assertIn('<th class="number">Unit price (KES)</th>', content)
 
 	def test_print_view_omits_vat_when_disabled(self):
 		self.document.apply_vat = False
