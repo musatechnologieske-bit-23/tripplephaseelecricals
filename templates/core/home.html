@@ -2,6 +2,11 @@
 {% block title %}Dashboard{% endblock %}
 {% block page_title %}Dashboard{% endblock %}
 {% block content %}
+<div class="mb-6">
+  <p class="text-sm text-neutral-500">{{ greeting }},</p>
+  <p class="mt-1 text-lg font-semibold">{{ current_user.get_full_name|default:current_user.username }}</p>
+</div>
+
 <section class="stats-grid grid gap-4 sm:grid-cols-2 xl:grid-cols-5" aria-label="Current month statistics">
   <article class="stat-card">
     <p class="eyebrow">Quoted</p>
@@ -34,4 +39,96 @@
     <p class="mt-2 text-xs text-neutral-500">{{ stats.document_count }} records</p>
   </article>
 </section>
+
+<section class="dashboard-grid mt-6 grid gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(320px,0.8fr)]">
+  <article class="panel-card">
+    <div class="panel-heading">
+      <div>
+        <p class="eyebrow">12-month overview</p>
+        <h2 class="mt-1 text-lg font-bold">Invoiced vs paid</h2>
+      </div>
+    </div>
+    <div class="mt-5 h-72">
+      <canvas id="invoice-chart" aria-label="Invoiced and paid totals for the last 12 months"></canvas>
+    </div>
+  </article>
+
+  <article class="panel-card">
+    <div class="panel-heading">
+      <div>
+        <p class="eyebrow">Latest records</p>
+        <h2 class="mt-1 text-lg font-bold">Recent activity</h2>
+      </div>
+    </div>
+    {% if recent_documents %}
+    <div class="mt-4 divide-y divide-neutral-100">
+      {% for record in recent_documents %}
+      <a class="recent-record flex items-center justify-between gap-3 py-3" href="{% url 'documents:print' record.pk %}">
+        <div class="min-w-0">
+          <p class="truncate text-sm font-semibold">{{ record.number }}</p>
+          <p class="mt-1 truncate text-xs text-neutral-500">{{ record.client_name|default:"No client name" }}</p>
+        </div>
+        <span class="status-badge status-{{ record.status }}">{{ record.get_status_display }}</span>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state mt-4 py-8 text-center">
+      <p class="text-sm font-semibold">No documents yet</p>
+      <p class="mt-1 text-xs text-neutral-500">Create a quotation or invoice to get started.</p>
+    </div>
+    {% endif %}
+  </article>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{{ chart_labels|json_script:"chart-labels" }}
+{{ chart_invoiced|json_script:"chart-invoiced" }}
+{{ chart_paid|json_script:"chart-paid" }}
+<script>
+  const chartLabels = JSON.parse(document.getElementById("chart-labels").textContent);
+  const chartInvoiced = JSON.parse(document.getElementById("chart-invoiced").textContent);
+  const chartPaid = JSON.parse(document.getElementById("chart-paid").textContent);
+  const chartCanvas = document.getElementById("invoice-chart");
+
+  if (chartCanvas) {
+    new Chart(chartCanvas, {
+      type: "bar",
+      data: {
+        labels: chartLabels,
+        datasets: [
+          {
+            label: "Invoiced",
+            data: chartInvoiced,
+            backgroundColor: "#0A2EFF",
+            borderRadius: 4,
+            maxBarThickness: 24,
+          },
+          {
+            label: "Paid",
+            data: chartPaid,
+            backgroundColor: "#E10600",
+            borderRadius: 4,
+            maxBarThickness: 24,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: {
+              callback: (value) => "KES " + Number(value).toLocaleString(),
+            },
+          },
+        },
+        plugins: {
+          legend: { position: "top" },
+        },
+      },
+    });
+  }
+</script>
 {% endblock %}

@@ -119,6 +119,63 @@ form input[type="checkbox"], form input[type="radio"] { width: 18px; height: 18p
 .stat-card > p:nth-child(2) { overflow-wrap: anywhere; color: #152238; }
 .stat-card .eyebrow { text-transform: uppercase; }
 
+.panel-card {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: 20px;
+  box-shadow: var(--shadow);
+}
+
+.panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 14px;
+}
+
+.recent-record {
+  color: #344054;
+  text-decoration: none;
+  transition: color 160ms ease;
+}
+
+.recent-record:hover {
+  color: var(--blue);
+}
+
+.status-badge {
+  flex: none;
+  border-radius: 999px;
+  background: #f2f4f7;
+  padding: 4px 8px;
+  color: #475467;
+  font-size: .68rem;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.status-paid,
+.status-accepted {
+  background: #ecfdf3;
+  color: #087443;
+}
+
+.status-unpaid,
+.status-draft,
+.status-sent {
+  background: #fff8eb;
+  color: #b54708;
+}
+
+.status-cancelled,
+.status-converted {
+  background: #f2f4f7;
+  color: #475467;
+}
+
 .register-toolbar { min-height: 44px; }
 .register-filters { align-items: center; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; padding: 13px; box-shadow: var(--shadow); }
 .register-filters input, .register-filters select { min-width: 0; min-height: 42px; border: 1px solid #d7dde7; border-radius: 8px; background: #fff; padding: 8px 11px; color: var(--ink); font: inherit; font-size: .875rem; }

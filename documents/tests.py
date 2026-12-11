@@ -215,7 +215,7 @@ class DocumentModelTests(TestCase):
 				"items-TOTAL_FORMS": "2",
 				"items-INITIAL_FORMS": "1",
 				"items-MIN_NUM_FORMS": "1",
-				"items-MAX_NUM_FORMS": "1000",
+				"items-MAX_NUM_FORMS": "30",
 				"items-0-id": str(item.pk),
 				"items-0-description": "Installed cable",
 				"items-0-quantity": "3.00",
@@ -243,6 +243,14 @@ class DocumentFormTests(TestCase):
 		self.user = get_user_model().objects.create_user(username="staff", password="test-password")
 		self.client.force_login(self.user)
 
+	def test_create_form_shows_30_item_limit(self):
+		response = self.client.get(f"{reverse('documents:create')}?type=quotation")
+
+		self.assertEqual(response.status_code, 200)
+		self.assertEqual(response.context["item_formset"].max_num, 30)
+		self.assertContains(response, "data-max-items=\"30\"")
+		self.assertContains(response, "You can add up to 30 items.")
+
 	def test_create_form_saves_document_and_items(self):
 		response = self.client.post(
 			reverse("documents:create"),
@@ -263,7 +271,7 @@ class DocumentFormTests(TestCase):
 				"items-TOTAL_FORMS": "1",
 				"items-INITIAL_FORMS": "0",
 				"items-MIN_NUM_FORMS": "1",
-				"items-MAX_NUM_FORMS": "1000",
+				"items-MAX_NUM_FORMS": "30",
 				"items-0-description": "Cable",
 				"items-0-quantity": "2.00",
 				"items-0-unit_price": "1000.00",
@@ -282,6 +290,57 @@ class DocumentFormTests(TestCase):
 		self.assertEqual(document.lpo_number, "LPO-100")
 		self.assertEqual(document.items.count(), 1)
 		self.assertIsNone(document.customer)
+
+	def _create_form_data_with_items(self, item_count):
+		data = {
+			"doc_type": "quotation",
+			"issue_date": "2026-09-28",
+			"valid_until": "",
+			"due_date": "",
+			"client_name": "Example Client",
+			"invoice_number": "",
+			"lpo_number": "",
+			"client_phone": "",
+			"client_email": "",
+			"client_address": "",
+			"client_pin": "",
+			"notes": "",
+			"payment_terms": "cash",
+			"apply_vat": "on",
+			"items-TOTAL_FORMS": str(item_count),
+			"items-INITIAL_FORMS": "0",
+			"items-MIN_NUM_FORMS": "1",
+			"items-MAX_NUM_FORMS": "30",
+		}
+		for index in range(item_count):
+			data.update({
+				f"items-{index}-id": "",
+				f"items-{index}-description": f"Electrical item {index + 1}",
+				f"items-{index}-quantity": "1.00",
+				f"items-{index}-unit_price": "10.00",
+			})
+		return data
+
+	def test_create_form_saves_up_to_30_items(self):
+		response = self.client.post(
+			reverse("documents:create"),
+			self._create_form_data_with_items(30),
+		)
+
+		self.assertRedirects(response, reverse("documents:list"))
+		document = Document.objects.get()
+		self.assertEqual(document.items.count(), 30)
+		self.assertEqual(document.subtotal, Decimal("300.00"))
+
+	def test_create_form_rejects_more_than_30_items(self):
+		response = self.client.post(
+			reverse("documents:create"),
+			self._create_form_data_with_items(31),
+		)
+
+		self.assertEqual(response.status_code, 200)
+		self.assertFalse(Document.objects.exists())
+		self.assertTrue(response.context["item_formset"].non_form_errors())
 
 	def test_create_form_can_select_saved_customer(self):
 		customer = Customer.objects.create(
@@ -310,7 +369,7 @@ class DocumentFormTests(TestCase):
 				"items-TOTAL_FORMS": "1",
 				"items-INITIAL_FORMS": "0",
 				"items-MIN_NUM_FORMS": "1",
-				"items-MAX_NUM_FORMS": "1000",
+				"items-MAX_NUM_FORMS": "30",
 				"items-0-description": "Cable",
 				"items-0-quantity": "1.00",
 				"items-0-unit_price": "100.00",
@@ -351,7 +410,7 @@ class DocumentFormTests(TestCase):
 				"items-TOTAL_FORMS": "1",
 				"items-INITIAL_FORMS": "0",
 				"items-MIN_NUM_FORMS": "1",
-				"items-MAX_NUM_FORMS": "1000",
+				"items-MAX_NUM_FORMS": "30",
 				"items-0-description": "Cable",
 				"items-0-quantity": "2.00",
 				"items-0-unit_price": "1000.00",
@@ -391,7 +450,7 @@ class DocumentFormTests(TestCase):
 				"items-TOTAL_FORMS": "1",
 				"items-INITIAL_FORMS": "0",
 				"items-MIN_NUM_FORMS": "1",
-				"items-MAX_NUM_FORMS": "1000",
+				"items-MAX_NUM_FORMS": "30",
 				"items-0-description": "Installation",
 				"items-0-quantity": "1.00",
 				"items-0-unit_price": "1000.00",

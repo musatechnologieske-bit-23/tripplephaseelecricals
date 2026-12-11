@@ -101,4 +101,6 @@ DocumentItemFormSet = inlineformset_factory(
     can_delete=True,
     min_num=1,
     validate_min=True,
+    max_num=30,
+    validate_max=True,
 )

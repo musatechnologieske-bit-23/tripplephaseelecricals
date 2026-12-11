@@ -3,8 +3,9 @@
 {% block title %}{% if document %}Edit {{ document.number }}{% else %}New document{% endif %}{% endblock %}
 {% block page_title %}{% if document %}Edit {{ document.number }}{% else %}New document{% endif %}{% endblock %}
 {% block content %}
-<form method="post" class="max-w-5xl" novalidate>
+<form id="document-form" method="post" class="max-w-5xl" novalidate>
   {% csrf_token %}
+  <p id="form-autosave-status" class="mb-4 text-xs text-neutral-500" aria-live="polite">Your changes are saved in this browser tab. You can switch pages and return to continue.</p>
   {% if form.non_field_errors %}<div class="mb-5 text-sm text-[#e10600]">{{ form.non_field_errors }}</div>{% endif %}
   <section class="border-b border-black/10 pb-7">
     <h2 class="mb-5 text-base font-bold">Document and client</h2>
@@ -47,10 +48,11 @@
       <h2 class="text-base font-bold">Items</h2>
       <button class="secondary-button" id="add-item" type="button"><span class="material-symbols-rounded button-icon" aria-hidden="true">add</span> Add item</button>
     </div>
+    <p id="item-limit-status" class="mb-3 text-xs text-neutral-500" aria-live="polite">You can add up to {{ item_formset.max_num }} items.</p>
     {{ item_formset.management_form }}
     {% if item_formset.non_form_errors %}<p class="mb-3 text-sm text-[#e10600]">{{ item_formset.non_form_errors }}</p>{% endif %}
     <div class="overflow-x-auto">
-      <table id="item-table" class="w-full min-w-[680px] border-collapse text-left text-sm" data-vat-rate="{{ company.vat_rate }}">
+      <table id="item-table" class="w-full min-w-[680px] border-collapse text-left text-sm" data-vat-rate="{{ company.vat_rate }}" data-max-items="{{ item_formset.max_num }}" data-max-form-count="{{ item_formset.absolute_max }}">
         <thead><tr class="border-b border-black/10 text-xs uppercase text-neutral-500"><th class="py-3 pr-3">Description</th><th class="w-28 py-3 pr-3">Quantity</th><th class="w-40 py-3 pr-3">Unit price</th><th class="w-36 py-3 pr-3 text-right">Line total</th><th class="w-24 py-3 text-right">Actions</th></tr></thead>
         <tbody id="item-rows">
           {% for item_form in item_formset %}
