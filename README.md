@@ -21,6 +21,8 @@ cp .env.example .env
 
 Set `DJANGO_SECRET_KEY` to a long random value in `.env`. For local SQLite, leave `MYSQL_URL` empty and clear `DB_NAME`, `DB_USER`, `DB_PASSWORD`, and `DB_HOST`. To use MySQL, instead set `MYSQL_URL` or fill in all `DB_*` values with your local database credentials. Do not commit `.env`.
 
+To move the current database into a persistent local Docker MySQL container and configure Django to use it, follow [DOCKER_MYSQL_MIGRATION.md](./DOCKER_MYSQL_MIGRATION.md).
+
 Initialize the database and create an administrator:
 
 ```bash
